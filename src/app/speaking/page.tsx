@@ -27,7 +27,7 @@ export default function SpeakingPage() {
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
 
-    const selectNewTopic = async () => {
+    const selectNewTopic = useCallback(async () => {
         setIsLoadingTopic(true);
         setAnalysisResult(null);
         setIsThinking(false);
@@ -50,12 +50,11 @@ export default function SpeakingPage() {
         } finally {
             setIsLoadingTopic(false);
         }
-    };
+    }, [toast]);
     
     useEffect(() => {
         selectNewTopic();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [selectNewTopic]);
 
     const stopTimer = useCallback(() => {
         if(timerRef.current) clearInterval(timerRef.current);
