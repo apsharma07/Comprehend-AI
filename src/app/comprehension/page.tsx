@@ -96,16 +96,12 @@ export default function ComprehensionPage() {
 
     const handlePlayPause = () => {
         if (!utteranceRef.current) return;
-        if (isSpeaking) {
+        if (speechSynthesis.speaking && !speechSynthesis.paused) {
             speechSynthesis.pause();
-            setIsSpeaking(false);
+        } else if (speechSynthesis.paused) {
+            speechSynthesis.resume();
         } else {
-            if(speechSynthesis.paused) {
-                speechSynthesis.resume();
-            } else {
-                speechSynthesis.speak(utteranceRef.current);
-            }
-             setIsSpeaking(true);
+            speechSynthesis.speak(utteranceRef.current);
         }
     };
     
