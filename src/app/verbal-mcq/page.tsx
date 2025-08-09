@@ -8,11 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { CheckCircle, XCircle, RefreshCw, Loader, Wand2, Mic, Square } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { generateVerbalMcq, McqItem } from '@/ai/flows/generate-verbal-mcq';
+import { generateVerbalMcq } from '@/ai/flows/generate-verbal-mcq';
 import { useToast } from '@/hooks/use-toast';
 import { speechToText } from '@/ai/flows/speech-to-text';
 import { analyzeSpeech } from '@/ai/flows/analyze-speech';
 import { FeedbackCard } from '@/components/feedback-card';
+import type { McqItem } from '@/ai/types/mcq-item';
 
 export default function VerbalMcqPage() {
     const [mcqData, setMcqData] = useState<McqItem[]>([]);

@@ -3,19 +3,12 @@
  * @fileOverview An AI agent for generating verbal reasoning multiple choice questions.
  *
  * - generateVerbalMcq - A function that generates a set of MCQs.
- * - McqItemSchema - The Zod schema for a single MCQ item.
  * - GenerateVerbalMcqOutput - The return type for the generateVerbalMcq function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-
-export const McqItemSchema = z.object({
-  question: z.string().describe("The multiple choice question."),
-  options: z.array(z.string()).length(4).describe("An array of 4 possible answers."),
-  answer: z.string().describe("The correct answer, which must be one of the options."),
-});
-export type McqItem = z.infer<typeof McqItemSchema>;
+import { McqItemSchema } from '@/ai/types/mcq-item';
 
 const GenerateVerbalMcqOutputSchema = z.object({
   mcqs: z.array(McqItemSchema).length(5).describe('An array of 5 verbal reasoning MCQs.'),
