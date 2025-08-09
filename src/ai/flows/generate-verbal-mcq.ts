@@ -24,7 +24,7 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateVerbalMcqOutputSchema},
   prompt: `You are an expert in English grammar and language tests. 
   
-  Generate 20 multiple-choice questions (MCQs) to test a user's grammar skills. The questions should cover topics like identifying articles, verbs, and adjectives in sentences.
+  Generate 20 multiple-choice questions (MCQs) to test a user's grammar skills. The questions should be of medium difficulty and cover topics like identifying articles, verbs, and adjectives in sentences.
   
   For each question, provide 4 options and clearly indicate the correct answer.`,
 });

@@ -1,18 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { CheckCircle, XCircle, RefreshCw, Loader, Wand2, Mic, Square } from 'lucide-react';
+import { CheckCircle, XCircle, RefreshCw, Loader, Wand2 } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { generateVerbalMcq } from '@/ai/flows/generate-verbal-mcq';
 import { useToast } from '@/hooks/use-toast';
-import { speechToText } from '@/ai/flows/speech-to-text';
-import { analyzeSpeech } from '@/ai/flows/analyze-speech';
-import { FeedbackCard } from '@/components/feedback-card';
 import type { McqItem } from '@/ai/types/mcq-item';
 
 export default function VerbalMcqPage() {
@@ -23,13 +20,8 @@ export default function VerbalMcqPage() {
     const [score, setScore] = useState(0);
     const [isAnswered, setIsAnswered] = useState(false);
     const [showResult, setShowResult] = useState(false);
-    const [isRecording, setIsRecording] = useState(false);
-    const [analysisResult, setAnalysisResult] = useState<{ feedback: string; score: number } | null>(null);
-    const [isAnalyzing, setIsAnalyzing] = useState(false);
     
     const { toast } = useToast();
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const audioChunksRef = useRef<Blob[]>([]);
 
     const loadQuestions = useCallback(async () => {
         setIsLoading(true);
@@ -38,7 +30,6 @@ export default function VerbalMcqPage() {
         setScore(0);
         setSelectedOption(null);
         setIsAnswered(false);
-        setAnalysisResult(null);
         try {
             const result = await generateVerbalMcq();
             setMcqData(result.mcqs);
@@ -57,56 +48,6 @@ export default function VerbalMcqPage() {
     useEffect(() => {
         loadQuestions();
     }, [loadQuestions]);
-
-    const handleRecordToggle = async () => {
-        if (isRecording) {
-            mediaRecorderRef.current?.stop();
-            setIsRecording(false);
-        } else {
-            setAnalysisResult(null);
-            if (!navigator.mediaDevices?.getUserMedia) {
-                toast({ title: "Error", description: "Your browser does not support audio recording.", variant: "destructive" });
-                return;
-            }
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                mediaRecorderRef.current = new MediaRecorder(stream);
-                audioChunksRef.current = [];
-                mediaRecorderRef.current.ondataavailable = (event) => {
-                    audioChunksRef.current.push(event.data);
-                };
-                mediaRecorderRef.current.onstop = handleTranscription;
-                mediaRecorderRef.current.start();
-                setIsRecording(true);
-            } catch (err) {
-                toast({ title: "Error", description: "Please allow microphone access to record audio.", variant: "destructive" });
-            }
-        }
-    };
-
-    const handleTranscription = async () => {
-        setIsAnalyzing(true);
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
-        const reader = new FileReader();
-        reader.readAsDataURL(audioBlob);
-        reader.onloadend = async () => {
-            const base64Audio = reader.result as string;
-            try {
-                const { transcription } = await speechToText({ audioDataUri: base64Audio });
-                const result = await analyzeSpeech({ topic: `State the answer for the question: "${currentQuestion.question}"`, transcription });
-                setAnalysisResult(result);
-            } catch(error) {
-                console.error(error);
-                toast({
-                    title: "Error",
-                    description: "Failed to process your response.",
-                    variant: "destructive",
-                });
-            } finally {
-                setIsAnalyzing(false);
-            }
-        };
-    }
 
     if (isLoading) {
         return (
@@ -156,7 +97,6 @@ export default function VerbalMcqPage() {
                 setCurrentQuestionIndex(currentQuestionIndex + 1);
                 setSelectedOption(null);
                 setIsAnswered(false);
-                setAnalysisResult(null);
             } else {
                 setShowResult(true);
             }
@@ -201,12 +141,12 @@ export default function VerbalMcqPage() {
             <header className="flex justify-between items-center">
                 <div>
                     <h1 className="text-4xl font-bold font-headline tracking-tight">Verbal MCQs</h1>
-                    <p className="text-muted-foreground mt-2">Test your vocabulary and verbal reasoning skills. You can also record your answer.</p>
+                    <p className="text-muted-foreground mt-2">Test your vocabulary and verbal reasoning skills.</p>
                 </div>
                 <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
             </header>
             <Separator />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div className="grid grid-cols-1 gap-8 items-start">
               <Card className="max-w-3xl mx-auto w-full">
                   <CardHeader>
                       <CardTitle className="font-headline">Question {currentQuestionIndex + 1} of {mcqData.length}</CardTitle>
@@ -236,13 +176,7 @@ export default function VerbalMcqPage() {
                           })}
                       </RadioGroup>
                   </CardContent>
-                  <CardFooter className="flex justify-between items-center pt-4">
-                        <div className="flex items-center gap-2">
-                            <Button onClick={handleRecordToggle} size="icon" disabled={isAnswered || isAnalyzing} className={`transition-all duration-300 rounded-full ${isRecording ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}>
-                                {isAnalyzing ? <Loader className="animate-spin" /> : isRecording ? <Square /> : <Mic />}
-                            </Button>
-                            <p className="text-sm text-muted-foreground">{isRecording ? "Recording answer..." : isAnalyzing ? "Analyzing..." : "Record your answer"}</p>
-                        </div>
+                  <CardFooter className="flex justify-end items-center pt-4">
                         {isAnswered ? (
                             <Button onClick={handleNext} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
                                 {currentQuestionIndex === mcqData.length - 1 ? 'Finish Quiz' : 'Next Question'}
@@ -252,7 +186,6 @@ export default function VerbalMcqPage() {
                         )}
                     </CardFooter>
               </Card>
-              <FeedbackCard analysisResult={analysisResult} isAnalyzing={isAnalyzing} />
             </div>
         </div>
     );
