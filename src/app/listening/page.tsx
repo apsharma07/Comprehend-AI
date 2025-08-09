@@ -15,9 +15,6 @@ import { FeedbackCard } from "@/components/feedback-card";
 const sentencesToGenerate = [
   "The quick brown fox jumps over the lazy dog.",
   "A journey of a thousand miles begins with a single step.",
-  "To be or not to be, that is the question.",
-  "All that glitters is not gold.",
-  "The early bird catches the worm.",
 ];
 
 interface AudioPlayerProps {
@@ -169,7 +166,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
     <div className="space-y-4">
       <Card className="flex flex-col sm:flex-row items-center justify-between p-4 space-y-4 sm:space-y-0 sm:space-x-4">
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording || isPlaybackFinished || isPlaying} className="hover:bg-accent/50 rounded-full">
+          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording || isPlaybackFinished} className="hover:bg-accent/50 rounded-full">
             {isPlaying ? <PauseCircle className="h-8 w-8 text-primary animate-pulse" /> : <PlayCircle className="h-8 w-8 text-primary" />}
           </Button>
           <div className="w-48 sm:w-64">
