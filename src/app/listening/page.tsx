@@ -3,17 +3,20 @@
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlayCircle, PauseCircle, Clock, Loader, Wand2, Mic, Square } from "lucide-react";
+import { PlayCircle, PauseCircle, Loader, Wand2, Mic, Square, RefreshCw } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
 import { FeedbackCard } from "@/components/feedback-card";
 
-const sentencesToGenerate = [
+const initialSentences = [
   "The quick brown fox jumps over the lazy dog.",
   "A journey of a thousand miles begins with a single step.",
+  "To be or not to be, that is the question.",
+  "All that glitters is not gold.",
+  "The early bird catches the worm.",
 ];
 
 interface AudioPlayerProps {
@@ -45,7 +48,6 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
       speechSynthesis.cancel();
     }
   }, [sentence]);
-
 
   const handlePlayPause = () => {
     if (hasPlayed) return;
@@ -123,7 +125,7 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
             {isPlaying ? <PauseCircle className="h-8 w-8 text-primary animate-pulse" /> : <PlayCircle className="h-8 w-8 text-primary" />}
           </Button>
           <div className="w-48 sm:w-64">
-            <p className="text-sm text-foreground truncate">{sentence}</p>
+             <p className="text-sm text-foreground truncate">{ isPlaybackFinished ? 'Repeat the sentence you heard.' : 'Listen to the sentence.'}</p>
             <p className="text-xs text-muted-foreground mt-1">
               {isPlaying ? "Listen carefully..." : isPlaybackFinished ? "Played" : "Click play to listen"}
             </p>
@@ -140,7 +142,23 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
   );
 }
 
+// Function to shuffle an array and pick the first N elements
+const getNewSentences = (arr: string[], num: number) => {
+  const shuffled = [...arr].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, num);
+};
+
 export default function ListeningPage() {
+  const [sentences, setSentences] = useState<string[]>([]);
+  
+  useEffect(() => {
+    setSentences(getNewSentences(initialSentences, 2));
+  }, []);
+
+  const handleNewSentences = () => {
+    setSentences(getNewSentences(initialSentences, 2));
+  }
+
   return (
     <div className="w-full space-y-8 animate-in fade-in-50">
       <header className="flex justify-between items-center">
@@ -148,11 +166,21 @@ export default function ListeningPage() {
             <h1 className="text-4xl font-bold font-headline tracking-tight">Auditory Comprehension</h1>
             <p className="text-muted-foreground mt-2">Listen to the audio clips, record yourself repeating them, and get feedback.</p>
         </div>
-        <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+        <div className="flex items-center gap-4">
+          <Button onClick={handleNewSentences} variant="outline" className="hidden sm:flex">
+            <RefreshCw className="mr-2" /> New Sentences
+          </Button>
+          <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+        </div>
       </header>
+       <div className="flex sm:hidden">
+          <Button onClick={handleNewSentences} variant="outline" className="w-full">
+              <RefreshCw className="mr-2" /> New Sentences
+          </Button>
+      </div>
       <Separator />
       <div className="space-y-8 max-w-2xl mx-auto">
-        {sentencesToGenerate.map((sentence, index) => (
+        {sentences.map((sentence, index) => (
           <AudioPlayer key={index} sentence={sentence} />
         ))}
       </div>

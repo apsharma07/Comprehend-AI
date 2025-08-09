@@ -3,10 +3,10 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { generateReadingPassage } from "@/ai/flows/generate-reading-passage";
 import { useToast } from "@/hooks/use-toast";
-import { Loader, Wand2, Mic, Square } from "lucide-react";
+import { Loader, Wand2, Mic, Square, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
@@ -23,25 +23,27 @@ export default function ReadingPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
-  useEffect(() => {
-    const fetchPassage = async () => {
-      setIsLoading(true);
-      try {
-        const result = await generateReadingPassage({ topic: "The Art of Communication" });
-        setPassage(result);
-      } catch (error) {
-        console.error(error);
-        toast({
-          title: "Error",
-          description: "Failed to generate a reading passage. Please try again.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchPassage();
+  const fetchPassage = useCallback(async () => {
+    setIsLoading(true);
+    setAnalysisResult(null);
+    try {
+      const result = await generateReadingPassage({ topic: "The Art of Communication" });
+      setPassage(result);
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to generate a reading passage. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   }, [toast]);
+
+  useEffect(() => {
+    fetchPassage();
+  }, [fetchPassage]);
 
   const handleRecordToggle = async () => {
     if (isRecording) {
@@ -100,8 +102,20 @@ export default function ReadingPage() {
           <h1 className="text-4xl font-bold font-headline tracking-tight">Reading Comprehension</h1>
           <p className="text-muted-foreground mt-2">Read the passage below, record yourself, and get feedback on your pronunciation.</p>
         </div>
-        <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+        <div className="flex items-center gap-4">
+            <Button onClick={fetchPassage} variant="outline" disabled={isLoading} className="hidden sm:flex">
+                <RefreshCw className={`mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+                New Passage
+            </Button>
+            <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+        </div>
       </header>
+       <div className="flex sm:hidden">
+            <Button onClick={fetchPassage} variant="outline" disabled={isLoading} className="w-full">
+                <RefreshCw className={`mr-2 ${isLoading ? 'animate-spin' : ''}`} />
+                New Passage
+            </Button>
+      </div>
       <Separator />
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <Card className="w-full">
