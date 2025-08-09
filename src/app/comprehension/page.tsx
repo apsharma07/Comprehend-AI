@@ -53,8 +53,10 @@ export default function ComprehensionPage() {
         setSelectedOption(null);
         setUserAnswers([]);
         setView('passage');
-        if (speechSynthesis.speaking) {
-            speechSynthesis.cancel();
+        if (typeof window !== 'undefined' && window.speechSynthesis) {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
         }
         setIsSpeaking(false);
         setIsPaused(false);
@@ -77,14 +79,16 @@ export default function ComprehensionPage() {
     useEffect(() => {
         loadExercise();
         return () => {
-            if (speechSynthesis.speaking) {
-                speechSynthesis.cancel();
+            if (typeof window !== 'undefined' && window.speechSynthesis) {
+              if (speechSynthesis.speaking) {
+                  speechSynthesis.cancel();
+              }
             }
         };
     }, [loadExercise]);
     
     useEffect(() => {
-        if (!exercise?.passage) return;
+        if (!exercise?.passage || typeof window === 'undefined' || !window.speechSynthesis) return;
     
         const utterance = new SpeechSynthesisUtterance(exercise.passage);
         utterance.onstart = () => {
@@ -109,7 +113,7 @@ export default function ComprehensionPage() {
 
 
     const handlePlayPause = () => {
-        if (!utteranceRef.current) return;
+        if (!utteranceRef.current || typeof window === 'undefined' || !window.speechSynthesis) return;
         if (isSpeaking) {
             speechSynthesis.pause();
         } else if (isPaused) {
