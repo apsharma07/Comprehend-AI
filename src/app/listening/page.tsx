@@ -83,11 +83,11 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
     if (audioRef.current) {
       if (isPlaying) {
         audioRef.current.pause();
-      } else {
+      } else if (!hasPlayed) {
         audioRef.current.currentTime = 0;
         audioRef.current.play();
       }
-      setIsPlaying(!isPlaying);
+      setIsPlaying(!isPlaying && !hasPlayed);
     }
   };
 
@@ -142,7 +142,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
   }
   
   const displayDuration = Math.round(duration);
-  const isPlaybackFinished = hasPlayed && !isPlaying && progress >= 100;
+  const isPlaybackFinished = hasPlayed && !isPlaying;
 
   if (isLoading) {
     return (
