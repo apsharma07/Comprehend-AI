@@ -195,20 +195,17 @@ export default function ComprehensionPage() {
             {view === 'passage' ? (
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline">Reading Passage</CardTitle>
+                        <CardTitle className="font-headline">Listen to the Passage</CardTitle>
                         <CardDescription>Click the play button to have the passage read to you.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div className="p-4 bg-muted/50 rounded-md prose prose-sm max-w-none">
-                            <p>{exercise?.passage}</p>
-                        </div>
+                    <CardContent className="space-y-6 flex flex-col items-center justify-center p-12">
                         <div className="flex items-center gap-4">
-                             <Button onClick={handlePlayPause} variant="outline" size="icon" className="rounded-full h-12 w-12">
-                                {isSpeaking ? <PauseCircle className="h-6 w-6 text-primary" /> : <PlayCircle className="h-6 w-6 text-primary" />}
+                             <Button onClick={handlePlayPause} variant="outline" size="icon" className="rounded-full h-20 w-20">
+                                {isSpeaking ? <PauseCircle className="h-10 w-10 text-primary" /> : <PlayCircle className="h-10 w-10 text-primary" />}
                             </Button>
-                            <div className="text-sm text-muted-foreground">
-                                {isSpeaking ? "Playing audio..." : "Ready to play"}
-                            </div>
+                        </div>
+                         <div className="text-sm text-muted-foreground">
+                            {isSpeaking ? "Playing audio..." : "Ready to play"}
                         </div>
                     </CardContent>
                     <CardFooter className="flex justify-end">
