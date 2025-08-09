@@ -112,21 +112,16 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-col sm:flex-row items-center justify-between p-4 space-y-4 sm:space-y-0 sm:space-x-4">
+      <Card className="flex items-center justify-between p-4">
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={isRecording || isPlaybackFinished} className="hover:bg-accent/50 rounded-full">
-            {isPlaying ? <PauseCircle className="h-8 w-8 text-primary animate-pulse" /> : <PlayCircle className="h-8 w-8 text-primary" />}
+          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={isRecording || isPlaybackFinished}>
+            {isPlaying ? <PauseCircle className="h-8 w-8 text-primary" /> : <PlayCircle className="h-8 w-8 text-primary" />}
           </Button>
-          <div className="w-48 sm:w-64">
-             <p className="text-sm text-foreground truncate">{ isPlaybackFinished ? 'Repeat the sentence you heard.' : 'Listen to the sentence.'}</p>
-            <p className="text-xs text-muted-foreground mt-1">
-              {isPlaying ? "Listen carefully..." : isPlaybackFinished ? "Played" : "Click play to listen"}
-            </p>
-          </div>
+          <p className="text-sm text-muted-foreground">{ isPlaybackFinished ? 'Now, repeat the sentence you heard.' : 'Listen to the sentence.'}</p>
         </div>
         <div className="flex items-center space-x-2">
-            <Button onClick={handleRecordToggle} size="icon" disabled={isPlaying || isAnalyzing} className={`transition-all duration-300 rounded-full ${isRecording ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}>
-                {isRecording ? <Square className="animate-pulse" /> : <Mic />}
+            <Button onClick={handleRecordToggle} size="icon" disabled={isPlaying || isAnalyzing}>
+                {isRecording ? <Square /> : <Mic />}
             </Button>
         </div>
       </Card>
@@ -143,7 +138,6 @@ export default function ListeningPage() {
   const fetchSentences = useCallback(async () => {
     setIsLoading(true);
     try {
-      // Fetch 10 sentences but only use 2 for the listening exercise
       const result = await generateReadingPassage({ topic: "General Knowledge" });
       setSentences(result.sentences.slice(0, 2));
     } catch (error) {
@@ -163,34 +157,23 @@ export default function ListeningPage() {
   }, [fetchSentences]);
 
   return (
-    <div className="w-full space-y-8 animate-in fade-in-50">
+    <div className="w-full space-y-4">
       <header className="flex justify-between items-center">
-        <div>
-            <h1 className="text-4xl font-bold font-headline tracking-tight">Auditory Comprehension</h1>
-            <p className="text-muted-foreground mt-2">Listen to the audio clips, record yourself repeating them, and get feedback.</p>
-        </div>
+        <h1 className="text-2xl font-bold">Listening Comprehension</h1>
         <div className="flex items-center gap-4">
-          <Button onClick={fetchSentences} disabled={isLoading} variant="outline" className="hidden sm:flex">
-            <RefreshCw className={`mr-2 ${isLoading ? 'animate-spin' : ''}`} /> New Sentences
+          <Button onClick={fetchSentences} disabled={isLoading} variant="outline">
+            <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} /> New Sentences
           </Button>
-          <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+          <Wand2 className="h-6 w-6 text-primary" />
         </div>
       </header>
-       <div className="flex sm:hidden">
-          <Button onClick={fetchSentences} disabled={isLoading} variant="outline" className="w-full">
-              <RefreshCw className={`mr-2 ${isLoading ? 'animate-spin' : ''}`} /> New Sentences
-          </Button>
-      </div>
       <Separator />
       {isLoading ? (
         <div className="flex items-center justify-center h-64">
-          <div className="flex flex-col items-center gap-4 text-muted-foreground">
-            <Loader className="h-12 w-12 animate-spin text-primary" />
-            <p>Generating sentences...</p>
-          </div>
+          <Loader className="h-12 w-12 animate-spin text-primary" />
         </div>
       ) : (
-        <div className="space-y-8 max-w-2xl mx-auto">
+        <div className="space-y-8">
           {sentences.map((sentence, index) => (
             <AudioPlayer key={index} sentence={sentence} />
           ))}

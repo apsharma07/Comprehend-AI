@@ -75,13 +75,11 @@ export function SentenceReader({ sentence }: SentenceReaderProps) {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-col sm:flex-row items-center justify-between p-4 space-y-4 sm:space-y-0 sm:space-x-4">
-        <div className="flex-1">
-          <p className="text-base leading-relaxed">{sentence}</p>
-        </div>
+      <Card className="flex items-center justify-between p-4">
+        <p>{sentence}</p>
         <div className="flex items-center space-x-2">
-            <Button onClick={handleRecordToggle} size="icon" disabled={isAnalyzing} className={`transition-all duration-300 rounded-full ${isRecording ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}>
-                {isRecording ? <Square className="animate-pulse" /> : <Mic />}
+            <Button onClick={handleRecordToggle} size="icon" disabled={isAnalyzing}>
+                {isRecording ? <Square /> : <Mic />}
             </Button>
         </div>
       </Card>

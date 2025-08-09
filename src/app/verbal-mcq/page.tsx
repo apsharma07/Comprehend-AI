@@ -103,18 +103,15 @@ export default function VerbalMcqPage() {
 
     if (isLoading) {
         return (
-            <div className="w-full space-y-8 animate-in fade-in-50 text-center">
+            <div className="w-full space-y-4 text-center">
                  <header className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-4xl font-bold font-headline tracking-tight">Verbal MCQs</h1>
-                        <p className="text-muted-foreground mt-2">Test your vocabulary and verbal reasoning skills.</p>
-                    </div>
-                    <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+                    <h1 className="text-2xl font-bold">Verbal MCQs</h1>
+                    <Wand2 className="h-6 w-6 text-primary" />
                 </header>
                 <Separator />
                 <div className="flex flex-col items-center justify-center h-64">
                     <Loader className="h-12 w-12 animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Generating new questions with AI...</p>
+                    <p className="mt-4">Generating new questions...</p>
                 </div>
             </div>
         );
@@ -122,15 +119,12 @@ export default function VerbalMcqPage() {
     
     if (mcqData.length === 0 && !isLoading) {
         return (
-             <div className="w-full space-y-8 animate-in fade-in-50 text-center">
+             <div className="w-full space-y-4 text-center">
                  <header className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-4xl font-bold font-headline tracking-tight">Verbal MCQs</h1>
-                        <p className="text-muted-foreground mt-2">Test your vocabulary and verbal reasoning skills.</p>
-                    </div>
+                    <h1 className="text-2xl font-bold">Verbal MCQs</h1>
                 </header>
                 <Separator />
-                <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
+                <div className="flex flex-col items-center justify-center h-64">
                     <p>Could not load questions.</p>
                     <Button onClick={loadQuestions} className="mt-4">
                         <RefreshCw className="mr-2 h-4 w-4" />
@@ -146,41 +140,38 @@ export default function VerbalMcqPage() {
 
     if (showResult) {
         return (
-            <div className="w-full max-w-3xl mx-auto space-y-8 animate-in fade-in-50">
+            <div className="w-full max-w-2xl mx-auto space-y-6">
                 <header className="text-center">
-                    <h1 className="text-4xl font-bold font-headline tracking-tight">Quiz Complete!</h1>
-                    <p className="text-muted-foreground mt-2">Here's how you did on the AI-generated quiz.</p>
+                    <h1 className="text-3xl font-bold">Quiz Complete!</h1>
                 </header>
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-center">Final Score</CardTitle>
+                        <CardTitle>Final Score</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-8 space-y-4 text-center">
-                        <p className="text-5xl font-bold text-primary">{score} / {mcqData.length}</p>
-                        <div className="flex justify-center pt-4">
-                            <Progress value={(score / mcqData.length) * 100} className="w-3/4" />
-                        </div>
+                    <CardContent className="text-center">
+                        <p className="text-4xl font-bold">{score} / {mcqData.length}</p>
+                        <Progress value={(score / mcqData.length) * 100} className="mt-4" />
                     </CardContent>
                 </Card>
                 <div className="space-y-4">
-                    <h2 className="text-2xl font-bold font-headline text-center">Review Your Answers</h2>
+                    <h2 className="text-2xl font-bold text-center">Review Your Answers</h2>
                     {userAnswers.map((answer, index) => (
                         <Card key={index}>
-                            <CardContent className="p-4 space-y-2">
-                                <p className="font-medium">{index + 1}. {answer.question}</p>
-                                <p className={`flex items-center gap-2 text-sm ${answer.isCorrect ? 'text-green-600' : 'text-red-600'}`}>
+                            <CardContent className="p-4">
+                                <p className="font-semibold">{index + 1}. {answer.question}</p>
+                                <p className={`flex items-center gap-2 ${answer.isCorrect ? 'text-green-600' : 'text-red-600'}`}>
                                     {answer.isCorrect ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-                                    Your answer: <span className="italic">{answer.selectedOption}</span>
+                                    Your answer: {answer.selectedOption}
                                 </p>
                                 {!answer.isCorrect && (
-                                    <p className="text-sm text-muted-foreground">Correct answer: <span className="italic">{answer.correctAnswer}</span></p>
+                                    <p>Correct answer: {answer.correctAnswer}</p>
                                 )}
                             </CardContent>
                         </Card>
                     ))}
                 </div>
                 <div className="text-center">
-                    <Button onClick={loadQuestions} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    <Button onClick={loadQuestions}>
                         <RefreshCw className="mr-2 h-4 w-4" />
                         New Questions
                     </Button>
@@ -190,41 +181,39 @@ export default function VerbalMcqPage() {
     }
     
     return (
-        <div className="w-full space-y-8 animate-in fade-in-50">
+        <div className="w-full space-y-4">
             <header className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-4xl font-bold font-headline tracking-tight">Verbal MCQs</h1>
-                    <p className="text-muted-foreground mt-2">Test your vocabulary and verbal reasoning skills.</p>
-                </div>
-                <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+                <h1 className="text-2xl font-bold">Verbal MCQs</h1>
+                <Wand2 className="h-6 w-6 text-primary" />
             </header>
             <Separator />
-            <div className="grid grid-cols-1 gap-8 items-start">
-              <Card className="max-w-3xl mx-auto w-full">
+            <div className="grid grid-cols-1 gap-8">
+              <Card className="max-w-2xl mx-auto w-full">
                   <CardHeader>
                         <div className="flex justify-between items-center">
-                            <CardTitle className="font-headline">Question {currentQuestionIndex + 1} of {mcqData.length}</CardTitle>
-                            <div className="flex items-center gap-2 text-muted-foreground font-mono font-bold">
+                            <CardTitle>Question {currentQuestionIndex + 1} of {mcqData.length}</CardTitle>
+                            <div className="flex items-center gap-2 text-muted-foreground">
                                 <Timer className="h-5 w-5" />
                                 <span>00:{timeLeft.toString().padStart(2, '0')}</span>
                             </div>
                         </div>
                       <Progress value={((currentQuestionIndex) / mcqData.length) * 100} className="mt-2" />
                   </CardHeader>
-                  <CardContent className="space-y-6 p-6">
-                      <p className="text-lg font-medium">{currentQuestion?.question}</p>
+                  <CardContent className="space-y-4">
+                      <p className="font-semibold">{currentQuestion?.question}</p>
                       <RadioGroup value={selectedOption ?? ""} onValueChange={setSelectedOption}>
                           {currentQuestion?.options.map((option, index) => (
-                              <Label key={index} htmlFor={`option-${index}`} className="flex items-center space-x-3 p-3 rounded-lg border-2 transition-all cursor-pointer border-border hover:border-primary">
+                              <div key={index} className="flex items-center space-x-2">
                                   <RadioGroupItem value={option} id={`option-${index}`} />
-                                  <span className="flex-1 text-base">{option}</span>
-                              </Label>
+                                  <Label htmlFor={`option-${index}`}>{option}</Label>
+                              </div>
                           ))}
                       </RadioGroup>
                   </CardContent>
-                  <CardFooter className="flex justify-end items-center pt-4">
-                        <Button onClick={handleNextQuestion} size="lg" disabled={!selectedOption} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                            {currentQuestionIndex === mcqData.length - 1 ? 'Finish Quiz' : 'Next Question'}
+                  <CardFooter className="flex justify-between items-center">
+                        <p className="text-sm text-muted-foreground">{mcqData.length - currentQuestionIndex - 1} questions remaining</p>
+                        <Button onClick={handleNextQuestion} disabled={!selectedOption}>
+                            {currentQuestionIndex === mcqData.length - 1 ? 'Finish' : 'Next'}
                         </Button>
                     </CardFooter>
               </Card>

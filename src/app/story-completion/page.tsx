@@ -157,48 +157,41 @@ export default function StoryCompletionPage() {
   };
 
   const getButtonState = () => {
-    if (isThinking) return { text: 'Thinking...', icon: BrainCircuit, disabled: true, className: 'bg-yellow-500 hover:bg-yellow-500/90' };
-    if (isRecording) return { text: 'Stop', icon: Square, disabled: isAnalyzing, className: 'bg-destructive hover:bg-destructive/90' };
-    return { text: 'Start', icon: Mic, disabled: isLoadingStarter || isAnalyzing, className: 'bg-primary text-primary-foreground hover:bg-primary/90' };
+    if (isThinking) return { text: 'Thinking...', icon: BrainCircuit, disabled: true };
+    if (isRecording) return { text: 'Stop', icon: Square, disabled: isAnalyzing };
+    return { text: 'Start', icon: Mic, disabled: isLoadingStarter || isAnalyzing };
   }
   
   const buttonState = getButtonState();
 
   return (
-      <div className="w-full space-y-8 animate-in fade-in-50">
-        <header>
-          <h1 className="text-4xl font-bold font-headline tracking-tight">Story Completion</h1>
-          <p className="text-muted-foreground mt-2">The AI has generated a starting sentence. Take 30 seconds to think, then complete the story in one minute by speaking!</p>
+      <div className="w-full space-y-4">
+        <header className="flex justify-between items-center">
+          <h1 className="text-2xl font-bold">Story Completion</h1>
+          <Wand2 className="h-6 w-6 text-primary" />
         </header>
         <Separator />
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <p>The AI has generated a starting sentence. Take 30 seconds to think, then complete the story in one minute by speaking!</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline">Your Story Starter</CardTitle>
+                    <CardTitle>Your Story Starter</CardTitle>
                     <CardDescription>Use this sentence to begin your creative story.</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6 text-center">
+                <CardContent>
                   <div className="p-4 bg-muted rounded-lg min-h-[80px] flex items-center justify-center">
-                      {isLoadingStarter ? <Loader className="animate-spin" /> : <p className="text-base font-medium italic">"{starter}"</p>}
+                      {isLoadingStarter ? <Loader className="animate-spin" /> : <p className="text-lg italic">"{starter}"</p>}
                   </div>
-                   <div className="flex flex-col items-center justify-center gap-4">
-                      <div className="flex items-center gap-4">
-                          <Button onClick={handleRecordToggle} size="lg" disabled={buttonState.disabled} className={`w-36 transition-all duration-300 ${buttonState.className}`}>
-                              <buttonState.icon className={`mr-2 h-4 w-4 ${isThinking || isRecording ? 'animate-pulse' : ''}`} />
-                              {buttonState.text}
-                          </Button>
-                          <div className="text-2xl font-mono font-bold w-16 text-center">
-                            {isThinking ? `00:${thinkingTimeLeft.toString().padStart(2, '0')}` : `00:${timeLeft.toString().padStart(2, '0')}`}
-                          </div>
-                      </div>
+                   <div className="flex items-center justify-center space-x-4 mt-4">
+                      <Button onClick={handleRecordToggle} size="lg" disabled={buttonState.disabled}>
+                          <buttonState.icon className="mr-2 h-4 w-4" />
+                          {buttonState.text}
+                      </Button>
                   </div>
-                  <div className="h-10 mt-4 relative w-full bg-muted rounded-full overflow-hidden">
-                      <div className={`absolute top-0 left-0 h-full bg-primary transition-all duration-1000 linear ${isRecording || isThinking ? 'animate-pulse' : ''}`} style={{ width: isRecording ? `${(60-timeLeft)/60*100}%` : isThinking ? `${(30-thinkingTimeLeft)/30*100}%` : '0%' }}></div>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                          <p className="text-sm font-semibold text-muted-foreground">
-                            {isThinking ? "Get ready..." : isRecording ? "Recording story..." : "Ready to record"}
-                          </p>
-                      </div>
+                  <div className="text-center mt-2">
+                      <p className="text-lg font-mono">
+                        {isThinking ? `Thinking: 00:${thinkingTimeLeft.toString().padStart(2, '0')}` : `Time left: 00:${timeLeft.toString().padStart(2, '0')}`}
+                      </p>
                   </div>
                 </CardContent>
                 <CardFooter className="flex justify-center">

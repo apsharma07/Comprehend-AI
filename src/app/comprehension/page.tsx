@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { RefreshCw, Loader, Wand2, Timer, CheckCircle, XCircle, PlayCircle, PauseCircle, Volume2 } from 'lucide-react';
+import { RefreshCw, Loader, Wand2, PlayCircle, PauseCircle, CheckCircle, XCircle } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { generateComprehensionExercise } from '@/ai/flows/generate-comprehension-exercise';
 import { useToast } from '@/hooks/use-toast';
@@ -115,18 +115,15 @@ export default function ComprehensionPage() {
 
     if (isLoading) {
         return (
-            <div className="w-full space-y-8 animate-in fade-in-50 text-center">
-                 <header className="flex justify-between items-center">
-                    <div>
-                        <h1 className="text-4xl font-bold font-headline tracking-tight">Comprehension</h1>
-                        <p className="text-muted-foreground mt-2">Listen to a passage and answer questions.</p>
-                    </div>
-                    <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+            <div className="w-full space-y-4">
+                <header className="flex justify-between items-center">
+                    <h1 className="text-2xl font-bold">Comprehension</h1>
+                    <Wand2 className="h-6 w-6 text-primary" />
                 </header>
                 <Separator />
                 <div className="flex flex-col items-center justify-center h-64">
                     <Loader className="h-12 w-12 animate-spin text-primary" />
-                    <p className="mt-4 text-muted-foreground">Generating new exercise with AI...</p>
+                    <p className="mt-4">Generating new exercise...</p>
                 </div>
             </div>
         );
@@ -136,41 +133,38 @@ export default function ComprehensionPage() {
 
     if (showResult) {
         return (
-             <div className="w-full max-w-3xl mx-auto space-y-8 animate-in fade-in-50">
+             <div className="w-full max-w-2xl mx-auto space-y-6">
                 <header className="text-center">
-                    <h1 className="text-4xl font-bold font-headline tracking-tight">Quiz Complete!</h1>
-                    <p className="text-muted-foreground mt-2">Here's how you did on the comprehension quiz.</p>
+                    <h1 className="text-3xl font-bold">Quiz Complete!</h1>
                 </header>
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-center">Final Score</CardTitle>
+                        <CardTitle>Final Score</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-8 space-y-4 text-center">
-                        <p className="text-5xl font-bold text-primary">{score} / {exercise?.mcqs.length}</p>
-                        <div className="flex justify-center pt-4">
-                            <Progress value={(score / (exercise?.mcqs.length || 1)) * 100} className="w-3/4" />
-                        </div>
+                    <CardContent className="text-center">
+                        <p className="text-4xl font-bold">{score} / {exercise?.mcqs.length}</p>
+                        <Progress value={(score / (exercise?.mcqs.length || 1)) * 100} className="mt-4" />
                     </CardContent>
                 </Card>
                 <div className="space-y-4">
-                    <h2 className="text-2xl font-bold font-headline text-center">Review Your Answers</h2>
+                    <h2 className="text-2xl font-bold text-center">Review Your Answers</h2>
                     {userAnswers.map((answer, index) => (
                         <Card key={index}>
-                            <CardContent className="p-4 space-y-2">
-                                <p className="font-medium">{index + 1}. {answer.question}</p>
-                                <p className={`flex items-center gap-2 text-sm ${answer.isCorrect ? 'text-green-600' : 'text-red-600'}`}>
+                            <CardContent className="p-4">
+                                <p className="font-semibold">{index + 1}. {answer.question}</p>
+                                <p className={`flex items-center gap-2 ${answer.isCorrect ? 'text-green-600' : 'text-red-600'}`}>
                                     {answer.isCorrect ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-                                    Your answer: <span className="italic">{answer.selectedOption}</span>
+                                    Your answer: {answer.selectedOption}
                                 </p>
                                 {!answer.isCorrect && (
-                                    <p className="text-sm text-muted-foreground">Correct answer: <span className="italic">{answer.correctAnswer}</span></p>
+                                    <p>Correct answer: {answer.correctAnswer}</p>
                                 )}
                             </CardContent>
                         </Card>
                     ))}
                 </div>
                 <div className="text-center">
-                    <Button onClick={loadExercise} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                    <Button onClick={loadExercise}>
                         <RefreshCw className="mr-2 h-4 w-4" />
                         New Exercise
                     </Button>
@@ -180,36 +174,31 @@ export default function ComprehensionPage() {
     }
 
     return (
-        <div className="w-full space-y-8 animate-in fade-in-50">
+        <div className="w-full space-y-4">
             <header className="flex justify-between items-center">
-                <div>
-                    <h1 className="text-4xl font-bold font-headline tracking-tight">Comprehension</h1>
-                    <p className="text-muted-foreground mt-2">
-                        {view === 'passage' ? 'Listen to the passage, then answer the questions.' : `Question ${currentQuestionIndex + 1} of ${exercise?.mcqs.length}`}
-                    </p>
-                </div>
-                <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
+                <h1 className="text-2xl font-bold">Comprehension</h1>
+                <p>
+                    {view === 'passage' ? 'Listen to the passage' : `Question ${currentQuestionIndex + 1} of ${exercise?.mcqs.length}`}
+                </p>
+                <Wand2 className="h-6 w-6 text-primary" />
             </header>
             <Separator />
-            <div className="max-w-3xl mx-auto w-full">
+            <div className="max-w-2xl mx-auto">
             {view === 'passage' ? (
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline">Listen to the Passage</CardTitle>
-                        <CardDescription>Click the play button to have the passage read to you.</CardDescription>
+                        <CardTitle>Listen to the Passage</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-6 flex flex-col items-center justify-center p-12">
-                        <div className="flex items-center gap-4">
-                             <Button onClick={handlePlayPause} variant="outline" size="icon" className="rounded-full h-20 w-20">
-                                {isSpeaking ? <PauseCircle className="h-10 w-10 text-primary" /> : <PlayCircle className="h-10 w-10 text-primary" />}
-                            </Button>
-                        </div>
-                         <div className="text-sm text-muted-foreground">
-                            {isSpeaking ? "Playing audio..." : "Ready to play"}
-                        </div>
+                    <CardContent className="flex flex-col items-center justify-center p-6">
+                         <Button onClick={handlePlayPause} variant="outline" size="icon" className="rounded-full h-16 w-16">
+                            {isSpeaking ? <PauseCircle className="h-8 w-8" /> : <PlayCircle className="h-8 w-8" />}
+                        </Button>
+                         <p className="text-sm text-muted-foreground mt-2">
+                            {isSpeaking ? "Playing..." : "Ready"}
+                        </p>
                     </CardContent>
                     <CardFooter className="flex justify-end">
-                        <Button onClick={() => setView('questions')} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
+                        <Button onClick={() => setView('questions')}>
                             Start Questions
                         </Button>
                     </CardFooter>
@@ -217,23 +206,23 @@ export default function ComprehensionPage() {
             ) : (
                 <Card>
                     <CardHeader>
-                        <CardTitle className="font-headline">Question {currentQuestionIndex + 1}</CardTitle>
+                        <CardTitle>Question {currentQuestionIndex + 1}</CardTitle>
                         <Progress value={((currentQuestionIndex) / (exercise?.mcqs.length || 1)) * 100} className="mt-2" />
                     </CardHeader>
-                    <CardContent className="space-y-6 p-6">
-                        <p className="text-lg font-medium">{exercise?.mcqs[currentQuestionIndex]?.question}</p>
+                    <CardContent className="space-y-4">
+                        <p className="font-semibold">{exercise?.mcqs[currentQuestionIndex]?.question}</p>
                         <RadioGroup value={selectedOption ?? ""} onValueChange={setSelectedOption}>
                           {exercise?.mcqs[currentQuestionIndex]?.options.map((option, index) => (
-                              <Label key={index} htmlFor={`option-${index}`} className="flex items-center space-x-3 p-3 rounded-lg border-2 transition-all cursor-pointer border-border hover:border-primary">
+                              <div key={index} className="flex items-center space-x-2">
                                   <RadioGroupItem value={option} id={`option-${index}`} />
-                                  <span className="flex-1 text-base">{option}</span>
-                              </Label>
+                                  <Label htmlFor={`option-${index}`}>{option}</Label>
+                              </div>
                           ))}
                       </RadioGroup>
                     </CardContent>
                     <CardFooter className="flex justify-end">
-                        <Button onClick={handleNext} size="lg" disabled={!selectedOption} className="bg-primary text-primary-foreground hover:bg-primary/90">
-                           {currentQuestionIndex === (exercise?.mcqs.length ?? 0) - 1 ? 'Finish Quiz' : 'Next Question'}
+                        <Button onClick={handleNext} disabled={!selectedOption}>
+                           {currentQuestionIndex === (exercise?.mcqs.length ?? 0) - 1 ? 'Finish' : 'Next'}
                         </Button>
                     </CardFooter>
                 </Card>
