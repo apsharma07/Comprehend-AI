@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
 import { FeedbackCard } from "@/components/feedback-card";
-import { generateReadingPassage } from "@/ai/flows/generate-reading-passage";
+import { generateListeningSentences } from "@/ai/flows/generate-listening-sentences";
 
 interface AudioPlayerProps {
   sentence: string;
@@ -138,8 +138,8 @@ export default function ListeningPage() {
   const fetchSentences = useCallback(async () => {
     setIsLoading(true);
     try {
-      const result = await generateReadingPassage({ topic: "General Knowledge" });
-      setSentences(result.sentences.slice(0, 2));
+      const result = await generateListeningSentences();
+      setSentences(result.sentences);
     } catch (error) {
       console.error(error);
       toast({
