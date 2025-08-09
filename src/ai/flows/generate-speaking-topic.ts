@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI agent for generating speaking topics.
@@ -28,7 +29,7 @@ const prompt = ai.definePrompt({
   name: 'generateSpeakingTopicPrompt',
   input: { schema: GenerateSpeakingTopicInputSchema },
   output: {schema: GenerateSpeakingTopicOutputSchema},
-  prompt: `You are a creative assistant. Your task is to generate one random, interesting topic suitable for a 1-minute speech. The provided seed is for uniqueness and should not be part of the topic: {{{seed}}}`,
+  prompt: `You are an expert curriculum developer for a public speaking course. Your task is to generate one thought-provoking and engaging topic suitable for a 1-minute impromptu speech for an adult learner. The topic should be open-ended and encourage creative thinking. Avoid simple, one-word answers. The provided seed is for uniqueness and should not be part of the topic: {{{seed}}}`,
 });
 
 const generateSpeakingTopicFlow = ai.defineFlow(
