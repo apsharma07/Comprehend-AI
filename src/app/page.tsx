@@ -13,7 +13,7 @@ export default function ReadingPage() {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const fetchSentences = useCallback(async () => {
+  const fetchSentences = async () => {
     setIsLoading(true);
     setSentences([]);
     try {
@@ -29,11 +29,11 @@ export default function ReadingPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [toast]);
+  };
 
   useEffect(() => {
     fetchSentences();
-  }, [fetchSentences]);
+  }, []);
 
 
   return (
