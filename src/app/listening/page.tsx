@@ -71,11 +71,13 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
           setDuration(audio.duration);
         };
         audio.ontimeupdate = () => {
+          if (!audio.duration) return;
           setProgress((audio.currentTime / audio.duration) * 100);
         };
         audio.onended = () => {
           setIsPlaying(false);
           setProgress(100);
+          setHasPlayed(true);
         };
     }
   }, [audioDataUri]);
@@ -85,11 +87,8 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
       if (isPlaying) {
         audioRef.current.pause();
       } else {
-        if (!hasPlayed) {
-          audioRef.current.currentTime = 0;
-          audioRef.current.play();
-          setHasPlayed(true);
-        }
+        audioRef.current.currentTime = 0;
+        audioRef.current.play();
       }
       setIsPlaying(!isPlaying);
     }
@@ -170,7 +169,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
     <div className="space-y-4">
       <Card className="flex flex-col sm:flex-row items-center justify-between p-4 space-y-4 sm:space-y-0 sm:space-x-4">
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording || isPlaybackFinished} className="hover:bg-accent/50 rounded-full">
+          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording || isPlaybackFinished || isPlaying} className="hover:bg-accent/50 rounded-full">
             {isPlaying ? <PauseCircle className="h-8 w-8 text-primary animate-pulse" /> : <PlayCircle className="h-8 w-8 text-primary" />}
           </Button>
           <div className="w-48 sm:w-64">
@@ -209,7 +208,7 @@ export default function ListeningPage() {
                   newReady[index] = true;
                   return newReady;
               });
-          }, index * 20000); // 20 second delay between each generation to stay within 3 req/min
+          }, index * 25000); // 25 second delay between each generation to stay within 3 req/min
           timers.push(timer);
       });
 
