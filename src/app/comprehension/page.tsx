@@ -40,6 +40,7 @@ export default function ComprehensionPage() {
     const [userAnswers, setUserAnswers] = useState<UserAnswer[]>([]);
     const [showResult, setShowResult] = useState(false);
     const [isSpeaking, setIsSpeaking] = useState(false);
+    const [isPaused, setIsPaused] = useState(false);
     const [view, setView] = useState<'passage' | 'questions'>('passage');
 
     const { toast } = useToast();
@@ -55,6 +56,8 @@ export default function ComprehensionPage() {
         if (speechSynthesis.speaking) {
             speechSynthesis.cancel();
         }
+        setIsSpeaking(false);
+        setIsPaused(false);
         try {
             const randomTopic = topics[Math.floor(Math.random() * topics.length)];
             const result = await generateComprehensionExercise({ topic: randomTopic });
@@ -85,10 +88,22 @@ export default function ComprehensionPage() {
         if (!exercise?.passage) return;
     
         const utterance = new SpeechSynthesisUtterance(exercise.passage);
-        utterance.onstart = () => setIsSpeaking(true);
-        utterance.onend = () => setIsSpeaking(false);
-        utterance.onpause = () => setIsSpeaking(false);
-        utterance.onresume = () => setIsSpeaking(true);
+        utterance.onstart = () => {
+            setIsSpeaking(true);
+            setIsPaused(false);
+        }
+        utterance.onend = () => {
+            setIsSpeaking(false);
+            setIsPaused(false);
+        };
+        utterance.onpause = () => {
+            setIsSpeaking(false);
+            setIsPaused(true);
+        }
+        utterance.onresume = () => {
+            setIsSpeaking(true);
+            setIsPaused(false);
+        }
         utteranceRef.current = utterance;
     
     }, [exercise?.passage]);
@@ -96,9 +111,9 @@ export default function ComprehensionPage() {
 
     const handlePlayPause = () => {
         if (!utteranceRef.current) return;
-        if (speechSynthesis.speaking && !speechSynthesis.paused) {
+        if (isSpeaking) {
             speechSynthesis.pause();
-        } else if (speechSynthesis.paused) {
+        } else if (isPaused) {
             speechSynthesis.resume();
         } else {
             speechSynthesis.speak(utteranceRef.current);
@@ -186,6 +201,12 @@ export default function ComprehensionPage() {
         );
     }
 
+    const getPlaybackStatus = () => {
+        if (isSpeaking) return "Playing...";
+        if (isPaused) return "Paused";
+        return "Ready";
+    }
+
     return (
         <div className="w-full space-y-4">
             <header className="flex justify-between items-center">
@@ -207,7 +228,7 @@ export default function ComprehensionPage() {
                             {isSpeaking ? <PauseCircle className="h-8 w-8" /> : <PlayCircle className="h-8 w-8" />}
                         </Button>
                          <p className="text-sm text-muted-foreground mt-2">
-                            {isSpeaking ? "Playing..." : "Ready"}
+                            {getPlaybackStatus()}
                         </p>
                     </CardContent>
                     <CardFooter className="flex justify-end">
