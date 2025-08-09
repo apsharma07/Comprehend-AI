@@ -22,20 +22,20 @@ const GenerateComprehensionExerciseOutputSchema = z.object({
 });
 export type GenerateComprehensionExerciseOutput = z.infer<typeof GenerateComprehensionExerciseOutputSchema>;
 
-export async function generateComprehensionExercise(input: GenerateComprehensionExerciseInput): Promise<GenerateComprehensionExerciseOutput> {
-  const prompt = ai.definePrompt({
-    name: 'generateComprehensionExercisePrompt',
-    input: { schema: GenerateComprehensionExerciseInputSchema },
-    output: { schema: GenerateComprehensionExerciseOutputSchema },
-    prompt: `You are an expert in creating educational content. 
+const comprehensionPrompt = ai.definePrompt({
+  name: 'generateComprehensionExercisePrompt',
+  input: { schema: GenerateComprehensionExerciseInputSchema },
+  output: { schema: GenerateComprehensionExerciseOutputSchema },
+  prompt: `You are an expert in creating educational content. 
     
     Generate a short, interesting reading passage suitable for an adult learner on the topic of {{{topic}}}, approximately 100-150 words long.
     
     After the passage, create exactly 5 multiple-choice questions (MCQs) that test comprehension of the passage. The questions should cover key details, main ideas, and inferences.
     
     For each question, provide 4 options and clearly indicate the correct answer.`,
-  });
+});
 
-  const { output } = await prompt(input);
+export async function generateComprehensionExercise(input: GenerateComprehensionExerciseInput): Promise<GenerateComprehensionExerciseOutput> {
+  const { output } = await comprehensionPrompt(input);
   return output!;
 }
