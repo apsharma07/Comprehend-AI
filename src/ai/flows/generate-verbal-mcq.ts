@@ -11,7 +11,7 @@ import {z} from 'genkit';
 import { McqItemSchema } from '@/ai/types/mcq-item';
 
 const GenerateVerbalMcqOutputSchema = z.object({
-  mcqs: z.array(McqItemSchema).length(5).describe('An array of 5 verbal reasoning MCQs.'),
+  mcqs: z.array(McqItemSchema).length(20).describe('An array of 20 verbal reasoning MCQs.'),
 });
 export type GenerateVerbalMcqOutput = z.infer<typeof GenerateVerbalMcqOutputSchema>;
 
@@ -24,7 +24,7 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateVerbalMcqOutputSchema},
   prompt: `You are an expert in English grammar and language tests. 
   
-  Generate 5 multiple-choice questions (MCQs) to test a user's grammar skills. The questions should cover topics like identifying articles, verbs, and adjectives in sentences.
+  Generate 20 multiple-choice questions (MCQs) to test a user's grammar skills. The questions should cover topics like identifying articles, verbs, and adjectives in sentences.
   
   For each question, provide 4 options and clearly indicate the correct answer.`,
 });
