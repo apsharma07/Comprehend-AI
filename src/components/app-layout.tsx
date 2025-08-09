@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Ear, Mic, BotMessageSquare, Puzzle, BookCheck } from 'lucide-react';
+import { BookOpen, Ear, Mic, BotMessageSquare, Puzzle, BookCheck, Wand2 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -33,7 +33,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen">
         <Sidebar>
           <SidebarHeader>
-            <div className="p-2">
+            <div className="p-2 flex items-center gap-2">
+                <Wand2 className="h-6 w-6 text-primary" />
                 <h1 className="text-xl font-semibold">Comprehend AI</h1>
             </div>
           </SidebarHeader>
