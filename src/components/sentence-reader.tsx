@@ -2,8 +2,8 @@
 
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Mic, Square, PlayCircle, PauseCircle } from "lucide-react";
-import React, { useState, useRef, useEffect } from "react";
+import { Mic, Square } from "lucide-react";
+import React, { useState, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
@@ -17,45 +17,13 @@ export function SentenceReader({ sentence }: SentenceReaderProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<{ feedback: string; score: number } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
   
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const { toast } = useToast();
 
-  useEffect(() => {
-    const utterance = new SpeechSynthesisUtterance(sentence);
-    utterance.onstart = () => setIsPlaying(true);
-    utterance.onend = () => setIsPlaying(false);
-    utterance.onpause = () => setIsPlaying(false);
-    utterance.onresume = () => setIsPlaying(true);
-    utteranceRef.current = utterance;
-
-    return () => {
-      speechSynthesis.cancel();
-    }
-  }, [sentence]);
-
-  const handlePlayPause = () => {
-    if (!utteranceRef.current) return;
-
-    if (isPlaying) {
-      speechSynthesis.pause();
-    } else {
-      if (speechSynthesis.paused) {
-        speechSynthesis.resume();
-      } else {
-        speechSynthesis.speak(utteranceRef.current);
-      }
-    }
-  };
-
   const handleRecordToggle = async () => {
-    if (isPlaying) {
-      speechSynthesis.cancel();
-    }
     if (isRecording) {
       mediaRecorderRef.current?.stop();
       setIsRecording(false);
@@ -110,9 +78,6 @@ export function SentenceReader({ sentence }: SentenceReaderProps) {
       <Card className="flex items-center justify-between p-4">
         <p>{sentence}</p>
         <div className="flex items-center space-x-2">
-            <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={isRecording}>
-              {isPlaying ? <PauseCircle className="h-6 w-6 text-primary" /> : <PlayCircle className="h-6 w-6 text-primary" />}
-            </Button>
             <Button onClick={handleRecordToggle} size="icon" disabled={isAnalyzing}>
                 {isRecording ? <Square /> : <Mic />}
             </Button>
