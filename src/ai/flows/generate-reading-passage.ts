@@ -28,7 +28,7 @@ const prompt = ai.definePrompt({
   name: 'generateReadingPassagePrompt',
   input: {schema: GenerateReadingPassageInputSchema},
   output: {schema: GenerateReadingPassageOutputSchema},
-  prompt: `You are a creative writer. Your task is to generate 10 distinct sentences on the given topic. Each sentence should be of a length that can be spoken in 5 to 10 seconds at a normal pace.
+  prompt: `You are a creative writer. Your task is to generate 10 distinct sentences on the given topic. Each sentence should be complex and at least 20-25 words long.
 
 Topic: {{{topic}}}
 `,
