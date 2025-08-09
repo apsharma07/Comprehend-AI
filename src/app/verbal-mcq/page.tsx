@@ -41,7 +41,8 @@ export default function VerbalMcqPage() {
         setTimeLeft(60);
         if(timerRef.current) clearInterval(timerRef.current);
         try {
-            const result = await generateVerbalMcq();
+            const seed = Math.random().toString();
+            const result = await generateVerbalMcq({ seed });
             setMcqData(result.mcqs);
         } catch (error) {
             console.error(error);
