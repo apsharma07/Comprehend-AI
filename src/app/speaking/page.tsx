@@ -37,7 +37,8 @@ export default function SpeakingPage() {
         if(thinkingTimerRef.current) clearInterval(thinkingTimerRef.current);
         if(timerRef.current) clearInterval(timerRef.current);
         try {
-            const result = await generateSpeakingTopic();
+            const seed = Math.random().toString();
+            const result = await generateSpeakingTopic({ seed });
             setTopic(result.topic);
         } catch (error) {
             console.error(error);
