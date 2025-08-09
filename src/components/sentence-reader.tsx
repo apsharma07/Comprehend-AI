@@ -76,7 +76,7 @@ export function SentenceReader({ sentence }: SentenceReaderProps) {
   return (
     <div className="space-y-4">
       <Card className="flex items-center justify-between p-4">
-        <p>{sentence}</p>
+        <p className="text-lg">{sentence}</p>
         <div className="flex items-center space-x-2">
             <Button onClick={handleRecordToggle} size="icon" disabled={isAnalyzing}>
                 {isRecording ? <Square /> : <Mic />}
