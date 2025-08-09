@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card } from "@/components/ui/card";
@@ -21,9 +22,10 @@ const sentencesToGenerate = [
 
 interface AudioPlayerProps {
   sentence: string;
+  startGeneration: boolean;
 }
 
-function AudioPlayer({ sentence }: AudioPlayerProps) {
+function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
@@ -41,6 +43,7 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
 
   useEffect(() => {
     const generateAudio = async () => {
+      if (!startGeneration) return;
       setIsLoading(true);
       try {
         const result = await textToSpeech({ text: sentence });
@@ -57,7 +60,7 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
       }
     };
     generateAudio();
-  }, [sentence, toast]);
+  }, [sentence, toast, startGeneration]);
 
   useEffect(() => {
     if (audioDataUri && !audioRef.current) {
@@ -190,6 +193,26 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
 }
 
 export default function ListeningPage() {
+  const [readyPlayers, setReadyPlayers] = useState<boolean[]>(new Array(sentencesToGenerate.length).fill(false));
+
+  useEffect(() => {
+      const timers: NodeJS.Timeout[] = [];
+      sentencesToGenerate.forEach((_, index) => {
+          const timer = setTimeout(() => {
+              setReadyPlayers(prev => {
+                  const newReady = [...prev];
+                  newReady[index] = true;
+                  return newReady;
+              });
+          }, index * 20000); // 20 second delay between each generation to stay within 3 req/min
+          timers.push(timer);
+      });
+
+      return () => {
+          timers.forEach(clearTimeout);
+      };
+  }, []);
+
   return (
     <div className="w-full space-y-8 animate-in fade-in-50">
       <header className="flex justify-between items-center">
@@ -202,7 +225,7 @@ export default function ListeningPage() {
       <Separator />
       <div className="space-y-8 max-w-2xl mx-auto">
         {sentencesToGenerate.map((sentence, index) => (
-          <AudioPlayer key={index} sentence={sentence} />
+          <AudioPlayer key={index} sentence={sentence} startGeneration={readyPlayers[index]} />
         ))}
       </div>
     </div>
