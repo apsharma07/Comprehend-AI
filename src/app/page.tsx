@@ -24,15 +24,19 @@ const topics = [
 export default function ReadingPage() {
   const [sentences, setSentences] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentTopic, setCurrentTopic] = useState('');
   const { toast } = useToast();
 
-  const fetchSentences = async () => {
+  const fetchSentences = () => {
     setIsLoading(true);
     setSentences([]);
     try {
       const randomTopic = topics[Math.floor(Math.random() * topics.length)];
-      const result = await generateReadingPassage({ topic: randomTopic });
-      setSentences(result.sentences);
+      setCurrentTopic(randomTopic);
+      generateReadingPassage({ topic: randomTopic }).then(result => {
+        setSentences(result.sentences);
+        setIsLoading(false);
+      });
     } catch (error) {
       console.error(error);
       toast({
@@ -40,7 +44,6 @@ export default function ReadingPage() {
         description: "Failed to generate reading sentences. Please try again.",
         variant: "destructive",
       });
-    } finally {
       setIsLoading(false);
     }
   };
@@ -52,8 +55,11 @@ export default function ReadingPage() {
 
   return (
     <div className="w-full space-y-4">
-      <header className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold">Reading Comprehension</h1>
+      <header className="flex flex-col md:flex-row justify-between md:items-center gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Reading Comprehension</h1>
+          {currentTopic && <p className="text-muted-foreground">{currentTopic}</p>}
+        </div>
         <div className="flex items-center gap-4">
             <Button onClick={fetchSentences} variant="outline" disabled={isLoading}>
                 <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
