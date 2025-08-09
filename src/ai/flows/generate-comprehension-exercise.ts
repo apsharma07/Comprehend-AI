@@ -17,30 +17,29 @@ export const GenerateComprehensionExerciseOutputSchema = z.object({
 });
 export type GenerateComprehensionExerciseOutput = z.infer<typeof GenerateComprehensionExerciseOutputSchema>;
 
-const generateComprehensionExerciseFlow = ai.defineFlow(
-  {
-    name: 'generateComprehensionExerciseFlow',
-    outputSchema: GenerateComprehensionExerciseOutputSchema,
-  },
-  async () => {
-    const prompt = ai.definePrompt({
-      name: 'generateComprehensionExercisePrompt',
-      output: {schema: GenerateComprehensionExerciseOutputSchema},
-      prompt: `You are an expert in creating educational content. 
-  
-  Your task is to generate a complete reading comprehension exercise.
-  
-  First, create a short reading passage of about 150-200 words on a topic suitable for a high school student. The passage should be engaging and informative.
-  
-  Second, based on the passage you just created, generate 5 multiple-choice questions (MCQs) that test the reader's understanding of the passage. The questions should cover main ideas, details, and inferences. For each question, provide 4 options and clearly indicate the correct answer.`,
-    });
-
-    const {output} = await prompt({});
-    return output!;
-  }
-);
-
-
 export async function generateComprehensionExercise(): Promise<GenerateComprehensionExerciseOutput> {
+  const generateComprehensionExerciseFlow = ai.defineFlow(
+    {
+      name: 'generateComprehensionExerciseFlow',
+      outputSchema: GenerateComprehensionExerciseOutputSchema,
+    },
+    async () => {
+      const prompt = ai.definePrompt({
+        name: 'generateComprehensionExercisePrompt',
+        output: {schema: GenerateComprehensionExerciseOutputSchema},
+        prompt: `You are an expert in creating educational content. 
+    
+    Your task is to generate a complete reading comprehension exercise.
+    
+    First, create a short reading passage of about 150-200 words on a topic suitable for a high school student. The passage should be engaging and informative.
+    
+    Second, based on the passage you just created, generate 5 multiple-choice questions (MCQs) that test the reader's understanding of the passage. The questions should cover main ideas, details, and inferences. For each question, provide 4 options and clearly indicate the correct answer.`,
+      });
+  
+      const {output} = await prompt({});
+      return output!;
+    }
+  );
+
   return await generateComprehensionExerciseFlow();
 }
