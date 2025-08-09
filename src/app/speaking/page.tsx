@@ -2,17 +2,14 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Mic, Square, RefreshCw, Loader, Wand2, BotMessageSquare, BarChart } from "lucide-react";
+import { Mic, Square, RefreshCw, Loader, Wand2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { generateSpeakingTopic } from "@/ai/flows/generate-speaking-topic";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
+import { speechToText } from "@/ai/flows/speech-to-text";
 import { useToast } from "@/hooks/use-toast";
-import { Progress } from "@/components/ui/progress";
-
-// Note: This component uses a mock recording and transcription for demonstration purposes.
-// In a real application, you would integrate a speech-to-text API.
-const MOCK_TRANSCRIPTION = "Umm, so my favorite holiday destination is probably the mountains. I really like, you know, the fresh air and the scenery. It's very peaceful. I enjoy hiking and just being in nature. It's a great escape from the city.";
+import { FeedbackCard } from "@/components/feedback-card";
 
 export default function SpeakingPage() {
     const [topic, setTopic] = useState("");
@@ -20,10 +17,12 @@ export default function SpeakingPage() {
     const [timeLeft, setTimeLeft] = useState(60);
     const [isLoadingTopic, setIsLoadingTopic] = useState(true);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
-    const [analysisResult, setAnalysisResult] = useState<{ feedback: string; score: number } | null>(null);
+    const [analysisResult, setAnalysisResult] = useState<{ feedback: string; score: number, transcription: string } | null>(null);
 
     const { toast } = useToast();
     const timerRef = useRef<NodeJS.Timeout | null>(null);
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<Blob[]>([]);
 
     const selectNewTopic = useCallback(async () => {
         setIsLoadingTopic(true);
@@ -57,7 +56,7 @@ export default function SpeakingPage() {
             setTimeLeft(prev => {
                 if(prev <= 1) {
                     stopTimer();
-                    setIsRecording(false);
+                    handleRecordToggle(); // Automatically stop recording
                     return 0;
                 }
                 return prev - 1;
@@ -65,15 +64,31 @@ export default function SpeakingPage() {
         }, 1000);
     };
 
-    const handleRecordToggle = () => {
+    const handleRecordToggle = async () => {
         if (isRecording) {
             stopTimer();
+            mediaRecorderRef.current?.stop();
             setIsRecording(false);
-            analyzeResponse();
         } else {
             setAnalysisResult(null);
-            setIsRecording(true);
-            startTimer();
+            if (!navigator.mediaDevices?.getUserMedia) {
+                toast({ title: "Error", description: "Your browser does not support audio recording.", variant: "destructive" });
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorderRef.current = new MediaRecorder(stream);
+                audioChunksRef.current = [];
+                mediaRecorderRef.current.ondataavailable = (event) => {
+                    audioChunksRef.current.push(event.data);
+                };
+                mediaRecorderRef.current.onstop = analyzeResponse;
+                mediaRecorderRef.current.start();
+                setIsRecording(true);
+                startTimer();
+            } catch (err) {
+                 toast({ title: "Error", description: "Please allow microphone access to record audio.", variant: "destructive" });
+            }
         }
     };
 
@@ -85,19 +100,26 @@ export default function SpeakingPage() {
     
     const analyzeResponse = async () => {
         setIsAnalyzing(true);
-        try {
-            const result = await analyzeSpeech({ topic: topic, transcription: MOCK_TRANSCRIPTION });
-            setAnalysisResult(result);
-        } catch(error) {
-            console.error(error);
-            toast({
-                title: "Error",
-                description: "Failed to analyze your response.",
-                variant: "destructive",
-            });
-        } finally {
-            setIsAnalyzing(false);
-        }
+        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/wav' });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = async () => {
+            const base64Audio = reader.result as string;
+            try {
+                const { transcription } = await speechToText({ audioDataUri: base64Audio });
+                const result = await analyzeSpeech({ topic: topic, transcription: transcription });
+                setAnalysisResult({ ...result, transcription });
+            } catch(error) {
+                console.error(error);
+                toast({
+                    title: "Error",
+                    description: "Failed to analyze your response.",
+                    variant: "destructive",
+                });
+            } finally {
+                setIsAnalyzing(false);
+            }
+        };
     }
 
     return (
@@ -114,7 +136,7 @@ export default function SpeakingPage() {
                 <Card>
                     <CardHeader>
                         <CardTitle className="font-headline">Your Topic</CardTitle>
-                        <CardDescription>Click the new topic button if you want a different one.</CardDescription>
+                        <CardDescription>You have 60 seconds to speak on this topic.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6 text-center">
                         <div className="p-6 bg-muted rounded-lg min-h-[100px] flex items-center justify-center">
@@ -142,44 +164,11 @@ export default function SpeakingPage() {
                     </CardContent>
                 </Card>
 
-                 <Card className="min-h-[380px]">
-                    <CardHeader>
-                        <CardTitle className="font-headline flex items-center gap-2">
-                           <BotMessageSquare /> AI Feedback
-                        </CardTitle>
-                        <CardDescription>Your speech analysis will appear here.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        {isAnalyzing ? (
-                            <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                                <Loader className="h-10 w-10 animate-spin text-primary" />
-                                <p className="mt-4">Analyzing your response...</p>
-                            </div>
-                        ) : analysisResult ? (
-                            <div className="space-y-4">
-                                <div>
-                                    <h3 className="font-semibold flex items-center gap-2"><BarChart className="h-4 w-4" />Overall Score</h3>
-                                    <div className="flex items-center gap-4 mt-2">
-                                        <Progress value={analysisResult.score} className="w-full" />
-                                        <span className="font-bold text-lg text-primary">{analysisResult.score}%</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold">Feedback</h3>
-                                    <p className="text-sm text-muted-foreground mt-2 bg-muted/50 p-3 rounded-md">{analysisResult.feedback}</p>
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold">Mock Transcription</h3>
-                                    <p className="text-sm text-muted-foreground mt-2 bg-muted/50 p-3 rounded-md italic">"{MOCK_TRANSCRIPTION}"</p>
-                                </div>
-                            </div>
-                        ) : (
-                             <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                                <p>Complete a recording to see your feedback.</p>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                 <FeedbackCard
+                    isAnalyzing={isAnalyzing}
+                    analysisResult={analysisResult}
+                    showTranscription={true}
+                 />
             </div>
         </div>
     );
