@@ -12,6 +12,19 @@ import { generateComprehensionExercise } from '@/ai/flows/generate-comprehension
 import { useToast } from '@/hooks/use-toast';
 import type { McqItem } from '@/ai/types/mcq-item';
 
+const topics = [
+    "The History of Ancient Rome",
+    "The Science of Climate Change",
+    "The Life Cycle of a Butterfly",
+    "The Innovations of Leonardo da Vinci",
+    "The Basics of a Healthy Diet",
+    "The Exploration of Mars",
+    "The Impact of the Printing Press",
+    "The Wonders of the Amazon Rainforest",
+    "The Story of the Eiffel Tower",
+    "The Principles of Animation",
+];
+
 interface UserAnswer {
     question: string;
     selectedOption: string;
@@ -32,7 +45,7 @@ export default function ComprehensionPage() {
     const { toast } = useToast();
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-    const loadExercise = useCallback(async () => {
+    const loadExercise = async () => {
         setIsLoading(true);
         setShowResult(false);
         setCurrentQuestionIndex(0);
@@ -43,7 +56,8 @@ export default function ComprehensionPage() {
             speechSynthesis.cancel();
         }
         try {
-            const result = await generateComprehensionExercise();
+            const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+            const result = await generateComprehensionExercise({ topic: randomTopic });
             setExercise(result);
         } catch (error) {
             console.error(error);
@@ -55,7 +69,7 @@ export default function ComprehensionPage() {
         } finally {
             setIsLoading(false);
         }
-    }, [toast]);
+    };
     
     useEffect(() => {
         loadExercise();
@@ -64,7 +78,8 @@ export default function ComprehensionPage() {
                 speechSynthesis.cancel();
             }
         };
-    }, [loadExercise]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
     
     useEffect(() => {
         if (!exercise?.passage) return;
@@ -83,12 +98,14 @@ export default function ComprehensionPage() {
         if (!utteranceRef.current) return;
         if (isSpeaking) {
             speechSynthesis.pause();
+            setIsSpeaking(false);
         } else {
             if(speechSynthesis.paused) {
                 speechSynthesis.resume();
             } else {
                 speechSynthesis.speak(utteranceRef.current);
             }
+             setIsSpeaking(true);
         }
     };
     
