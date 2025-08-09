@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -181,7 +182,7 @@ export default function VerbalMcqPage() {
                 <div className="text-center">
                     <Button onClick={loadQuestions} size="lg" className="bg-primary text-primary-foreground hover:bg-primary/90">
                         <RefreshCw className="mr-2 h-4 w-4" />
-                        Take Another Quiz
+                        New Questions
                     </Button>
                 </div>
             </div>
