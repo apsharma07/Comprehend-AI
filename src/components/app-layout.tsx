@@ -1,0 +1,71 @@
+'use client';
+
+import { BookOpen, Ear, Mic, MessageSquareQuote, Puzzle, BotMessageSquare } from 'lucide-react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+} from '@/components/ui/sidebar';
+
+const menuItems = [
+  { href: '/', label: 'Reading', icon: BookOpen },
+  { href: '/listening', label: 'Listening', icon: Ear },
+  { href: '/speaking', label: 'Speaking', icon: Mic },
+  { href: '/story-completion', label: 'Story Completion', icon: BotMessageSquare },
+  { href: '/verbal-mcq', label: 'Verbal MCQs', icon: Puzzle },
+];
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <SidebarProvider>
+      <div className="flex min-h-screen bg-background">
+        <Sidebar>
+          <SidebarHeader>
+            <div className="flex items-center gap-3 p-2">
+                <MessageSquareQuote className="w-8 h-8 text-primary" />
+                <h1 className="text-xl font-semibold font-headline">Comprehend AI</h1>
+            </div>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {menuItems.map((item) => (
+                <SidebarMenuItem key={item.href}>
+                  <Link href={item.href} legacyBehavior passHref>
+                    <SidebarMenuButton asChild isActive={pathname === item.href} tooltip={{children: item.label, side: 'right'}}>
+                      <a>
+                        <item.icon />
+                        <span>{item.label}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+            <main className="p-4 md:p-8 w-full">
+                <div className="md:hidden flex justify-between items-center mb-6">
+                    <div className="flex items-center gap-2">
+                        <MessageSquareQuote className="w-6 h-6 text-primary" />
+                        <h1 className="text-lg font-semibold font-headline">Comprehend AI</h1>
+                    </div>
+                    <SidebarTrigger />
+                </div>
+                {children}
+            </main>
+        </SidebarInset>
+      </div>
+    </SidebarProvider>
+  );
+}
