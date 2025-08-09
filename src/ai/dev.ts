@@ -8,3 +8,5 @@ import '@/ai/flows/generate-speaking-topic.ts';
 import '@/ai/flows/text-to-speech.ts';
 import '@/ai/flows/analyze-speech.ts';
 import '@/ai/flows/speech-to-text.ts';
+import '@/ai/flows/generate-story-starter.ts';
+import '@/ai/flows/analyze-story.ts';
