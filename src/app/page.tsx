@@ -1,12 +1,25 @@
 'use client';
 
 import { Separator } from "@/components/ui/separator";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { generateReadingPassage } from "@/ai/flows/generate-reading-passage";
 import { useToast } from "@/hooks/use-toast";
 import { Loader, Wand2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SentenceReader } from "@/components/sentence-reader";
+
+const topics = [
+    "The Future of Space Exploration",
+    "The Importance of bees",
+    "The History of the Internet",
+    "The Wonders of the Deep Sea",
+    "The Art of Storytelling",
+    "The Science of Happiness",
+    "The Rise of Artificial Intelligence",
+    "The Secrets of Ancient Civilizations",
+    "The Power of Renewable Energy",
+    "The Evolution of Music",
+];
 
 export default function ReadingPage() {
   const [sentences, setSentences] = useState<string[]>([]);
@@ -17,7 +30,8 @@ export default function ReadingPage() {
     setIsLoading(true);
     setSentences([]);
     try {
-      const result = await generateReadingPassage({ topic: "The Art of Communication" });
+      const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+      const result = await generateReadingPassage({ topic: randomTopic });
       setSentences(result.sentences);
     } catch (error) {
       console.error(error);
