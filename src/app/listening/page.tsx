@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { PlayCircle, PauseCircle, Clock, Loader, Wand2, Mic, Square } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import React, { useState, useEffect, useRef } from "react";
-import { textToSpeech } from "@/ai/flows/text-to-speech";
 import { useToast } from "@/hooks/use-toast";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
@@ -19,75 +18,48 @@ const sentencesToGenerate = [
 
 interface AudioPlayerProps {
   sentence: string;
-  startGeneration: boolean;
 }
 
-function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
+function AudioPlayer({ sentence }: AudioPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [duration, setDuration] = useState(0);
+  const [hasPlayed, setHasPlayed] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<{ feedback: string; score: number } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [hasPlayed, setHasPlayed] = useState(false);
-
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
 
   const { toast } = useToast();
 
   useEffect(() => {
-    const generateAudio = async () => {
-      if (!startGeneration) return;
-      setIsLoading(true);
-      try {
-        const result = await textToSpeech({ text: sentence });
-        setAudioDataUri(result.audioDataUri);
-      } catch (error) {
-        console.error("Failed to generate audio:", error);
-        toast({
-          title: "Error",
-          description: "Could not generate audio for a clip.",
-          variant: "destructive",
-        });
-      } finally {
-        setIsLoading(false);
-      }
+    const utterance = new SpeechSynthesisUtterance(sentence);
+    utterance.onend = () => {
+      setIsPlaying(false);
+      setHasPlayed(true);
     };
-    generateAudio();
-  }, [sentence, toast, startGeneration]);
+    utteranceRef.current = utterance;
 
-  useEffect(() => {
-    if (audioDataUri && !audioRef.current) {
-        const audio = new Audio(audioDataUri);
-        audioRef.current = audio;
-        audio.onloadedmetadata = () => {
-          setDuration(audio.duration);
-        };
-        audio.ontimeupdate = () => {
-          if (!audio.duration) return;
-          setProgress((audio.currentTime / audio.duration) * 100);
-        };
-        audio.onended = () => {
-          setIsPlaying(false);
-          setProgress(100);
-          setHasPlayed(true);
-        };
+    return () => {
+      speechSynthesis.cancel();
     }
-  }, [audioDataUri]);
+  }, [sentence]);
+
 
   const handlePlayPause = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else if (!hasPlayed) {
-        audioRef.current.currentTime = 0;
-        audioRef.current.play();
+    if (hasPlayed) return;
+
+    if (isPlaying) {
+      speechSynthesis.pause();
+      setIsPlaying(false);
+    } else {
+      if (speechSynthesis.paused && !hasPlayed) {
+        speechSynthesis.resume();
+      } else {
+        speechSynthesis.speak(utteranceRef.current!);
       }
-      setIsPlaying(!isPlaying && !hasPlayed);
+      setIsPlaying(true);
     }
   };
 
@@ -141,51 +113,26 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
       };
   }
   
-  const displayDuration = Math.round(duration);
   const isPlaybackFinished = hasPlayed && !isPlaying;
-
-  if (isLoading) {
-    return (
-        <Card className="flex items-center justify-between p-4 space-x-4 animate-pulse">
-            <div className="flex items-center space-x-4">
-                <Loader className="h-8 w-8 text-muted" />
-                <div className="w-48 sm:w-64">
-                    <div className="h-2 bg-muted rounded-full"></div>
-                    <p className="text-xs text-muted-foreground mt-1">Generating audio...</p>
-                </div>
-            </div>
-            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4" />
-                <span>...</span>
-            </div>
-        </Card>
-    );
-  }
 
   return (
     <div className="space-y-4">
       <Card className="flex flex-col sm:flex-row items-center justify-between p-4 space-y-4 sm:space-y-0 sm:space-x-4">
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording || isPlaybackFinished} className="hover:bg-accent/50 rounded-full">
+          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={isRecording || isPlaybackFinished} className="hover:bg-accent/50 rounded-full">
             {isPlaying ? <PauseCircle className="h-8 w-8 text-primary animate-pulse" /> : <PlayCircle className="h-8 w-8 text-primary" />}
           </Button>
           <div className="w-48 sm:w-64">
-            <div className="h-2 bg-muted rounded-full">
-              <div className="h-2 bg-primary rounded-full" style={{ width: `${progress}%`}}></div>
-            </div>
+            <p className="text-sm text-foreground truncate">{sentence}</p>
             <p className="text-xs text-muted-foreground mt-1">
               {isPlaying ? "Listen carefully..." : isPlaybackFinished ? "Played" : "Click play to listen"}
             </p>
           </div>
         </div>
         <div className="flex items-center space-x-2">
-            <Button onClick={handleRecordToggle} size="icon" disabled={!audioDataUri || isPlaying || isAnalyzing} className={`transition-all duration-300 rounded-full ${isRecording ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}>
+            <Button onClick={handleRecordToggle} size="icon" disabled={isPlaying || isAnalyzing} className={`transition-all duration-300 rounded-full ${isRecording ? 'bg-destructive hover:bg-destructive/90' : 'bg-primary text-primary-foreground hover:bg-primary/90'}`}>
                 {isRecording ? <Square className="animate-pulse" /> : <Mic />}
             </Button>
-            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                <Clock className="h-4 w-4" />
-                <span>{displayDuration > 0 ? `${displayDuration} seconds` : '...'}</span>
-            </div>
         </div>
       </Card>
       <FeedbackCard analysisResult={analysisResult} isAnalyzing={isAnalyzing} />
@@ -194,39 +141,19 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
 }
 
 export default function ListeningPage() {
-  const [readyPlayers, setReadyPlayers] = useState<boolean[]>(new Array(sentencesToGenerate.length).fill(false));
-
-  useEffect(() => {
-      const timers: NodeJS.Timeout[] = [];
-      sentencesToGenerate.forEach((_, index) => {
-          const timer = setTimeout(() => {
-              setReadyPlayers(prev => {
-                  const newReady = [...prev];
-                  newReady[index] = true;
-                  return newReady;
-              });
-          }, index * 25000); // 25 second delay between each generation to stay within 3 req/min
-          timers.push(timer);
-      });
-
-      return () => {
-          timers.forEach(clearTimeout);
-      };
-  }, []);
-
   return (
     <div className="w-full space-y-8 animate-in fade-in-50">
       <header className="flex justify-between items-center">
         <div>
             <h1 className="text-4xl font-bold font-headline tracking-tight">Auditory Comprehension</h1>
-            <p className="text-muted-foreground mt-2">Listen to the AI-generated audio clips, record yourself repeating them, and get feedback.</p>
+            <p className="text-muted-foreground mt-2">Listen to the audio clips, record yourself repeating them, and get feedback.</p>
         </div>
         <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
       </header>
       <Separator />
       <div className="space-y-8 max-w-2xl mx-auto">
         {sentencesToGenerate.map((sentence, index) => (
-          <AudioPlayer key={index} sentence={sentence} startGeneration={readyPlayers[index]} />
+          <AudioPlayer key={index} sentence={sentence} />
         ))}
       </div>
     </div>
