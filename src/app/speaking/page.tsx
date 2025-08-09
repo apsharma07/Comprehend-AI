@@ -27,7 +27,7 @@ export default function SpeakingPage() {
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const audioChunksRef = useRef<Blob[]>([]);
 
-    const selectNewTopic = useCallback(async () => {
+    const selectNewTopic = async () => {
         setIsLoadingTopic(true);
         setAnalysisResult(null);
         setIsThinking(false);
@@ -50,11 +50,12 @@ export default function SpeakingPage() {
         } finally {
             setIsLoadingTopic(false);
         }
-    }, [toast]);
+    };
     
     useEffect(() => {
         selectNewTopic();
-    }, [selectNewTopic]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const stopTimer = useCallback(() => {
         if(timerRef.current) clearInterval(timerRef.current);
@@ -186,7 +187,7 @@ export default function SpeakingPage() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <div className="p-4 bg-muted rounded-lg min-h-[100px] flex items-center justify-center">
-                            {isLoadingTopic ? <Loader className="animate-spin" /> : <p className="text-lg">{topic}</p>}
+                            {isLoadingTopic ? <Loader className="animate-spin" /> : <p className="text-lg text-center">{topic}</p>}
                         </div>
                         <div className="flex items-center justify-center space-x-4">
                             <Button onClick={handleRecordToggle} size="lg" disabled={buttonState.disabled}>
