@@ -10,14 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { speechToText } from "@/ai/flows/speech-to-text";
 import { analyzeSpeech } from "@/ai/flows/analyze-speech";
 import { FeedbackCard } from "@/components/feedback-card";
-
-const initialSentences = [
-  "The quick brown fox jumps over the lazy dog.",
-  "A journey of a thousand miles begins with a single step.",
-  "To be or not to be, that is the question.",
-  "All that glitters is not gold.",
-  "The early bird catches the worm.",
-];
+import { generateReadingPassage } from "@/ai/flows/generate-reading-passage";
 
 interface AudioPlayerProps {
   sentence: string;
@@ -142,22 +135,32 @@ function AudioPlayer({ sentence }: AudioPlayerProps) {
   );
 }
 
-// Function to shuffle an array and pick the first N elements
-const getNewSentences = (arr: string[], num: number) => {
-  const shuffled = [...arr].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, num);
-};
-
 export default function ListeningPage() {
   const [sentences, setSentences] = useState<string[]>([]);
-  
-  useEffect(() => {
-    setSentences(getNewSentences(initialSentences, 2));
-  }, []);
+  const [isLoading, setIsLoading] = useState(true);
+  const { toast } = useToast();
 
-  const handleNewSentences = () => {
-    setSentences(getNewSentences(initialSentences, 2));
-  }
+  const fetchSentences = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      // Fetch 10 sentences but only use 2 for the listening exercise
+      const result = await generateReadingPassage({ topic: "General Knowledge" });
+      setSentences(result.sentences.slice(0, 2));
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Error",
+        description: "Failed to generate new sentences. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  }, [toast]);
+
+  useEffect(() => {
+    fetchSentences();
+  }, [fetchSentences]);
 
   return (
     <div className="w-full space-y-8 animate-in fade-in-50">
@@ -167,23 +170,32 @@ export default function ListeningPage() {
             <p className="text-muted-foreground mt-2">Listen to the audio clips, record yourself repeating them, and get feedback.</p>
         </div>
         <div className="flex items-center gap-4">
-          <Button onClick={handleNewSentences} variant="outline" className="hidden sm:flex">
-            <RefreshCw className="mr-2" /> New Sentences
+          <Button onClick={fetchSentences} disabled={isLoading} variant="outline" className="hidden sm:flex">
+            <RefreshCw className={`mr-2 ${isLoading ? 'animate-spin' : ''}`} /> New Sentences
           </Button>
           <Wand2 className="h-8 w-8 text-primary hidden sm:block" />
         </div>
       </header>
        <div className="flex sm:hidden">
-          <Button onClick={handleNewSentences} variant="outline" className="w-full">
-              <RefreshCw className="mr-2" /> New Sentences
+          <Button onClick={fetchSentences} disabled={isLoading} variant="outline" className="w-full">
+              <RefreshCw className={`mr-2 ${isLoading ? 'animate-spin' : ''}`} /> New Sentences
           </Button>
       </div>
       <Separator />
-      <div className="space-y-8 max-w-2xl mx-auto">
-        {sentences.map((sentence, index) => (
-          <AudioPlayer key={index} sentence={sentence} />
-        ))}
-      </div>
+      {isLoading ? (
+        <div className="flex items-center justify-center h-64">
+          <div className="flex flex-col items-center gap-4 text-muted-foreground">
+            <Loader className="h-12 w-12 animate-spin text-primary" />
+            <p>Generating sentences...</p>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-8 max-w-2xl mx-auto">
+          {sentences.map((sentence, index) => (
+            <AudioPlayer key={index} sentence={sentence} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
