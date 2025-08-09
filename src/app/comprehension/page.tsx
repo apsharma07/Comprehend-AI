@@ -46,7 +46,7 @@ export default function ComprehensionPage() {
     const { toast } = useToast();
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-    const loadExercise = async () => {
+    const loadExercise = useCallback(async () => {
         setIsLoading(true);
         setShowResult(false);
         setCurrentQuestionIndex(0);
@@ -72,7 +72,7 @@ export default function ComprehensionPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [toast]);
     
     useEffect(() => {
         loadExercise();
@@ -81,8 +81,7 @@ export default function ComprehensionPage() {
                 speechSynthesis.cancel();
             }
         };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [loadExercise]);
     
     useEffect(() => {
         if (!exercise?.passage) return;
