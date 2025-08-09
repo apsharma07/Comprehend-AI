@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -78,48 +79,52 @@ export default function ComprehensionPage() {
     
     useEffect(() => {
         loadExercise();
-        return () => {
-            if (typeof window !== 'undefined' && window.speechSynthesis) {
-              if (speechSynthesis.speaking) {
-                  speechSynthesis.cancel();
-              }
-            }
-        };
     }, [loadExercise]);
     
     useEffect(() => {
-        if (!exercise?.passage || typeof window === 'undefined' || !window.speechSynthesis) return;
+        if (!exercise?.passage || typeof window === 'undefined' || !window.speechSynthesis) {
+            return;
+        }
     
         const utterance = new SpeechSynthesisUtterance(exercise.passage);
         utterance.onstart = () => {
             setIsSpeaking(true);
             setIsPaused(false);
-        }
+        };
         utterance.onend = () => {
             setIsSpeaking(false);
             setIsPaused(false);
+            utteranceRef.current = null;
         };
         utterance.onpause = () => {
             setIsSpeaking(false);
             setIsPaused(true);
-        }
+        };
         utterance.onresume = () => {
             setIsSpeaking(true);
             setIsPaused(false);
-        }
+        };
         utteranceRef.current = utterance;
     
+        return () => {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+        };
     }, [exercise?.passage]);
 
 
     const handlePlayPause = () => {
-        if (!utteranceRef.current || typeof window === 'undefined' || !window.speechSynthesis) return;
+        if (typeof window === 'undefined' || !window.speechSynthesis) return;
+
         if (isSpeaking) {
             speechSynthesis.pause();
         } else if (isPaused) {
             speechSynthesis.resume();
         } else {
-            speechSynthesis.speak(utteranceRef.current);
+             if (utteranceRef.current) {
+                speechSynthesis.speak(utteranceRef.current);
+            }
         }
     };
     
