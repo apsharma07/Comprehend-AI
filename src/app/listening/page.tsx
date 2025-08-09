@@ -34,6 +34,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
   const [isRecording, setIsRecording] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<{ feedback: string; score: number } | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [hasPlayed, setHasPlayed] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -74,7 +75,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
         };
         audio.onended = () => {
           setIsPlaying(false);
-          setProgress(0);
+          setProgress(100);
         };
     }
   }, [audioDataUri]);
@@ -84,8 +85,11 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
       if (isPlaying) {
         audioRef.current.pause();
       } else {
-        audioRef.current.currentTime = 0;
-        audioRef.current.play();
+        if (!hasPlayed) {
+          audioRef.current.currentTime = 0;
+          audioRef.current.play();
+          setHasPlayed(true);
+        }
       }
       setIsPlaying(!isPlaying);
     }
@@ -142,6 +146,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
   }
   
   const displayDuration = Math.round(duration);
+  const isPlaybackFinished = hasPlayed && !isPlaying && progress >= 100;
 
   if (isLoading) {
     return (
@@ -165,7 +170,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
     <div className="space-y-4">
       <Card className="flex flex-col sm:flex-row items-center justify-between p-4 space-y-4 sm:space-y-0 sm:space-x-4">
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording} className="hover:bg-accent/50 rounded-full">
+          <Button variant="ghost" size="icon" onClick={handlePlayPause} disabled={!audioDataUri || isRecording || isPlaybackFinished} className="hover:bg-accent/50 rounded-full">
             {isPlaying ? <PauseCircle className="h-8 w-8 text-primary animate-pulse" /> : <PlayCircle className="h-8 w-8 text-primary" />}
           </Button>
           <div className="w-48 sm:w-64">
@@ -173,7 +178,7 @@ function AudioPlayer({ sentence, startGeneration }: AudioPlayerProps) {
               <div className="h-2 bg-primary rounded-full" style={{ width: `${progress}%`}}></div>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
-              {isPlaying ? "Listen carefully..." : "Click play to listen"}
+              {isPlaying ? "Listen carefully..." : isPlaybackFinished ? "Played" : "Click play to listen"}
             </p>
           </div>
         </div>
