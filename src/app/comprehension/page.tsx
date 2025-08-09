@@ -46,7 +46,7 @@ export default function ComprehensionPage() {
     const { toast } = useToast();
     const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-    const loadExercise = useCallback(async () => {
+    const loadExercise = async () => {
         setIsLoading(true);
         setShowResult(false);
         setCurrentQuestionIndex(0);
@@ -72,7 +72,7 @@ export default function ComprehensionPage() {
         } finally {
             setIsLoading(false);
         }
-    }, [toast]);
+    };
     
     useEffect(() => {
         loadExercise();
@@ -81,7 +81,7 @@ export default function ComprehensionPage() {
                 speechSynthesis.cancel();
             }
         };
-    }, [loadExercise]);
+    }, []);
     
     useEffect(() => {
         if (!exercise?.passage) return;
