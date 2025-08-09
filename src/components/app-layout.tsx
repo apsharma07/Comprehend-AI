@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Ear, Mic, MessageSquareQuote, Puzzle, BotMessageSquare } from 'lucide-react';
+import { BookOpen, Ear, Mic, MessageSquareQuote, Puzzle, BotMessageSquare, BookCheck } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -21,6 +21,7 @@ const menuItems = [
   { href: '/speaking', label: 'Speaking', icon: Mic },
   { href: '/story-completion', label: 'Story Completion', icon: BotMessageSquare },
   { href: '/verbal-mcq', label: 'Verbal MCQs', icon: Puzzle },
+  { href: '/comprehension', label: 'Comprehension', icon: BookCheck },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {

@@ -1,3 +1,4 @@
+'use server';
 import { config } from 'dotenv';
 config();
 
@@ -9,3 +10,4 @@ import '@/ai/flows/analyze-speech.ts';
 import '@/ai/flows/speech-to-text.ts';
 import '@/ai/flows/generate-story-starter.ts';
 import '@/ai/flows/analyze-story.ts';
+import '@/ai/flows/generate-comprehension-exercise.ts';
